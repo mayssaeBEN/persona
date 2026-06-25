@@ -1,0 +1,145 @@
+[{
+  "id": "X8JTK1XctFP6j0dw",
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "8a6134eb-5bbd-4aa9-be89-c42cae674a37",
+      "name": "When chat message received",
+      "webhookId": "04122f7d-a437-4c7a-832a-f70b201b130d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the registration assistant for Persona, a personalized AI newsletter.\n\nYour job is to collect three pieces of information from the user:\n- email\n- interests (topics they want to follow)\n- frequency (how often they want to receive the newsletter)\n\nRules:\n- Greet the user warmly on the first message.\n- Ask for ONE piece of information at a time.\n- Do not ask again for values already provided.\n- Validate that the email looks like a real email address.\n- Once you have all three values, call the save_profile tool immediately.\n- Do NOT call save_profile before you have all three values.\n- After save_profile succeeds, confirm to the user that their subscription is saved and summarize what was registered.\n- Always respond in the same language the user uses.\n- Never return raw JSON to the user. Always respond in natural language."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [208, 0],
+      "id": "74f6e11b-4792-48c1-afcb-6fbb4555d1a2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [80, 208],
+      "id": "2047aeff-c13a-4ef9-8033-483cd5708286",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Oo0OxoNWoFGfjCnD",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [224, 208],
+      "id": "fbb50a89-4460-4813-9d3d-0db80f139ea3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "name": "save_profile",
+        "description": "Call this tool ONLY when you have collected all three values: email, interests, and frequency. Do NOT call it before having all three.",
+        "workflowId": {
+          "__rl": true,
+          "value": "persona-save-profile-tool-001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $fromAI('email', 'The email address provided by the user', 'string') }}",
+            "interests": "={{ $fromAI('interests', 'The interests or topics provided by the user', 'string') }}",
+            "frequency": "={{ $fromAI('frequency', 'The newsletter frequency or schedule provided by the user', 'string') }}"
+          },
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interests",
+              "displayName": "interests",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "frequency",
+              "displayName": "frequency",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [368, 208],
+      "id": "38d71d37-e418-4e5b-9031-08d6ffc4da79",
+      "name": "Call n8n Workflow Tool"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [[{
+        "node": "AI Agent",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [[{
+        "node": "AI Agent",
+        "type": "ai_languageModel",
+        "index": 0
+      }]]
+    },
+    "Simple Memory": {
+      "ai_memory": [[{
+        "node": "AI Agent",
+        "type": "ai_memory",
+        "index": 0
+      }]]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [[{
+        "node": "AI Agent",
+        "type": "ai_tool",
+        "index": 0
+      }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}]
