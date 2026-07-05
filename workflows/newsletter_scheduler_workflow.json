@@ -1,0 +1,161 @@
+{
+  "name": "Persona - Newsletter Scheduler",
+  "id": "yjkay5thqic8e43h",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "ns-trigger-001",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Q7Luz184FlLKmOo7",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "ns-get-users-001",
+      "name": "Get All Users",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const timeZone = 'Europe/Paris';\nconst now = new Date();\nconst getParts = (date) => Object.fromEntries(\n  new Intl.DateTimeFormat('en-US', {\n    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',\n    weekday: 'short', hour: '2-digit', hourCycle: 'h23'\n  }).formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, p.value])\n);\nconst current = getParts(now);\nconst hour = Number(current.hour);\nconst weekday = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[current.weekday];\nconst today = `${current.year}-${current.month}-${current.day}`;\nconst due = $input.all().filter(item => {\n  const u = item.json;\n  if (u.subscribed === false || u.subscribed === 'false') return false;\n  if (Number(u.send_hour) !== hour) return false;\n  const frequency = String(u.frequency_type || '').toLowerCase();\n  if (!['daily', 'weekly'].includes(frequency)) return false;\n  if (frequency === 'weekly' && Number(u.send_weekday) !== weekday) return false;\n  if (u.last_sent_at) {\n    const last = new Date(u.last_sent_at);\n    if (!Number.isNaN(last.getTime())) {\n      const parts = getParts(last);\n      if (`${parts.year}-${parts.month}-${parts.day}` === today) return false;\n    }\n  }\n  return true;\n});\nreturn due;"
+      },
+      "id": "ns-filter-001",
+      "name": "Filter Due Users",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "ZFD9xkLmu8qs09kS",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "interests": "={{ $json.interests }}"
+          },
+          "schema": [
+            { "id": "interests", "displayName": "interests", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "mode": "each"
+      },
+      "id": "ns-fetch-news-001",
+      "name": "Fetch & Filter News",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const email = $('Filter Due Users').item.json.email;\nconst articles = Array.isArray($json.articles) ? $json.articles : [];\nconst escapeHtml = (value) => String(value ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst rows = articles.map(a => `<li><a href=\"${escapeHtml(a.link)}\">${escapeHtml(a.title)}</a><br/>${escapeHtml(a.summary)}</li>`).join('');\nconst html = `<h2>Your Persona Newsletter</h2><ul>${rows || '<li>No relevant news today.</li>'}</ul><hr/><p style=\"font-size:12px;color:#666\">You are receiving this because you subscribed to Persona. To update your preferences or unsubscribe, message the Persona chatbot with your email and PIN.</p>`;\nreturn { json: { email, subject: 'Your Persona Newsletter', html } };"
+      },
+      "id": "ns-compose-001",
+      "name": "Compose Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "maysabentayeggn@gmail.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "ns-send-001",
+      "name": "Send Newsletter Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1100, 300],
+      "credentials": {
+        "smtp": {
+          "id": "tHpvu9lp0gB9aCSm",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Q7Luz184FlLKmOo7",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            { "keyName": "email", "condition": "eq", "keyValue": "={{ $('Filter Due Users').item.json.email }}" }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "last_sent_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            { "id": "last_sent_at", "displayName": "last_sent_at", "required": false, "defaultMatch": false, "display": true, "type": "dateTime", "readOnly": false, "removed": false }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ns-update-sent-001",
+      "name": "Update Last Sent",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1320, 300]
+    }
+  ],
+  "connections": {
+    "Every Hour": { "main": [[{ "node": "Get All Users", "type": "main", "index": 0 }]] },
+    "Get All Users": { "main": [[{ "node": "Filter Due Users", "type": "main", "index": 0 }]] },
+    "Filter Due Users": { "main": [[{ "node": "Fetch & Filter News", "type": "main", "index": 0 }]] },
+    "Fetch & Filter News": { "main": [[{ "node": "Compose Email", "type": "main", "index": 0 }]] },
+    "Compose Email": { "main": [[{ "node": "Send Newsletter Email", "type": "main", "index": 0 }]] },
+    "Send Newsletter Email": { "main": [[{ "node": "Update Last Sent", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

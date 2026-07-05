@@ -1,0 +1,341 @@
+{
+  "name": "Persona - Manage Account Tool",
+  "id": "qtCVP06O7vMI1G1p",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            { "name": "action", "type": "string" },
+            { "name": "email", "type": "string" },
+            { "name": "pin", "type": "string" },
+            { "name": "interests", "type": "string" },
+            { "name": "frequency_type", "type": "string" },
+            { "name": "send_hour", "type": "number" },
+            { "name": "send_weekday", "type": "number" }
+          ]
+        }
+      },
+      "id": "ma-trigger-001",
+      "name": "Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 500]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  { "id": "r-check", "leftValue": "={{ $json.action }}", "rightValue": "check", "operator": { "type": "string", "operation": "equals" } }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  { "id": "r-register", "leftValue": "={{ $json.action }}", "rightValue": "register", "operator": { "type": "string", "operation": "equals" } }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "register"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  { "id": "r-login", "leftValue": "={{ $json.action }}", "rightValue": "login", "operator": { "type": "string", "operation": "equals" } }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "login"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  { "id": "r-update", "leftValue": "={{ $json.action }}", "rightValue": "update", "operator": { "type": "string", "operation": "equals" } }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "update"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  { "id": "r-unsub", "leftValue": "={{ $json.action }}", "rightValue": "unsubscribe", "operator": { "type": "string", "operation": "equals" } }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unsubscribe"
+            }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      },
+      "id": "ma-switch-001",
+      "name": "Route Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [220, 500]
+    },
+
+    { "parameters": { "operation": "get", "dataTableId": { "__rl": true, "value": "Q7Luz184FlLKmOo7", "mode": "list", "cachedResultName": "users", "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7" }, "returnAll": true, "options": {} }, "id": "ma-check-get-001", "name": "Get All Users (Check)", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [460, 0] },
+    { "parameters": { "mode": "runOnceForAllItems", "jsCode": "const target = String($('Trigger').first().json.email ?? '').toLowerCase().trim();\nconst rows = $input.all();\nconst match = target ? rows.find(r => String(r.json.email ?? '').toLowerCase().trim() === target) : null;\nreturn [{ json: { found: !!match } }];" }, "id": "ma-check-find-001", "name": "Find Existing (Check)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [680, 0] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "c1", "name": "success", "value": true, "type": "boolean" },
+        { "id": "c2", "name": "exists", "value": "={{ $json.found }}", "type": "boolean" },
+        { "id": "c3", "name": "message", "value": "={{ $json.found ? 'An account with this email already exists.' : 'No account found for this email yet.' }}", "type": "string" }
+      ] }, "options": {} }, "id": "ma-check-result-001", "name": "Check Result", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 0] },
+
+    { "parameters": { "operation": "get", "dataTableId": { "__rl": true, "value": "Q7Luz184FlLKmOo7", "mode": "list", "cachedResultName": "users", "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7" }, "returnAll": true, "options": {} }, "id": "ma-reg-get-001", "name": "Get All Users (Register)", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [460, 180] },
+    { "parameters": { "mode": "runOnceForAllItems", "jsCode": "const target = String($('Trigger').first().json.email ?? '').toLowerCase().trim();\nconst rows = $input.all();\nconst match = target ? rows.find(r => String(r.json.email ?? '').toLowerCase().trim() === target) : null;\nreturn [{ json: { found: !!match } }];" }, "id": "ma-reg-find-001", "name": "Find Existing (Register)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [680, 180] },
+    { "parameters": { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "r1", "leftValue": "={{ $json.found }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } } ], "combinator": "and" }, "options": {} }, "id": "ma-reg-if-001", "name": "Already Registered?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [900, 180] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "e1", "name": "success", "value": false, "type": "boolean" },
+        { "id": "e2", "name": "message", "value": "An account with this email already exists. Please log in instead.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-reg-err-001", "name": "Error Already Registered", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [1120, 260] },
+    { "parameters": { "mode": "runOnceForEachItem", "jsCode": "const input = $('Trigger').first().json;\nconst email = String(input.email ?? '').trim();\nconst pin = String(input.pin ?? '');\nconst interests = String(input.interests ?? '').trim();\nconst frequency = String(input.frequency_type ?? '').toLowerCase();\nconst hour = Number(input.send_hour);\nconst weekday = Number(input.send_weekday);\nconst valid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)\n  && /^\\d{4,8}$/.test(pin)\n  && interests.length > 0\n  && ['daily', 'weekly'].includes(frequency)\n  && Number.isInteger(hour) && hour >= 0 && hour <= 23\n  && (frequency === 'daily' || (Number.isInteger(weekday) && weekday >= 0 && weekday <= 6));\nreturn { json: { valid } };" }, "id": "ma-reg-validate-001", "name": "Validate Registration", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1120, 100] },
+    { "parameters": { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "rv1", "leftValue": "={{ $json.valid }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } } ], "combinator": "and" }, "options": {} }, "id": "ma-reg-valid-if-001", "name": "Registration Valid?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [1340, 100] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "iv1", "name": "success", "value": false, "type": "boolean" },
+        { "id": "iv2", "name": "message", "value": "Invalid registration data. Use a valid email, non-empty interests, daily or weekly frequency, an hour from 0 to 23, a weekday from 0 to 6 when weekly, and a PIN of 4 to 8 digits.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-reg-invalid-001", "name": "Invalid Registration", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [1560, 220] },
+    { "parameters": { "action": "hash", "type": "SHA256", "value": "={{ String($('Trigger').first().json.pin ?? '') }}" }, "id": "ma-reg-hash-001", "name": "Hash New Pin", "type": "n8n-nodes-base.crypto", "typeVersion": 1, "position": [1560, 60] },
+    { "parameters": {
+        "operation": "insert",
+        "dataTableId": { "__rl": true, "value": "Q7Luz184FlLKmOo7", "mode": "list", "cachedResultName": "users", "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Trigger').first().json.email.toLowerCase().trim() }}",
+            "interests": "={{ $('Trigger').first().json.interests }}",
+            "frequency_type": "={{ $('Trigger').first().json.frequency_type }}",
+            "send_hour": "={{ $('Trigger').first().json.send_hour }}",
+            "send_weekday": "={{ $('Trigger').first().json.send_weekday }}",
+            "pin_hash": "={{ $json.data }}",
+            "subscribed": true
+          },
+          "schema": [
+            { "id": "email", "displayName": "email", "required": false, "defaultMatch": false, "display": true, "type": "string", "readOnly": false, "removed": false },
+            { "id": "interests", "displayName": "interests", "required": false, "defaultMatch": false, "display": true, "type": "string", "readOnly": false, "removed": false },
+            { "id": "frequency_type", "displayName": "frequency_type", "required": false, "defaultMatch": false, "display": true, "type": "string", "readOnly": false, "removed": false },
+            { "id": "send_hour", "displayName": "send_hour", "required": false, "defaultMatch": false, "display": true, "type": "number", "readOnly": false, "removed": false },
+            { "id": "send_weekday", "displayName": "send_weekday", "required": false, "defaultMatch": false, "display": true, "type": "number", "readOnly": false, "removed": false },
+            { "id": "pin_hash", "displayName": "pin_hash", "required": false, "defaultMatch": false, "display": true, "type": "string", "readOnly": false, "removed": false },
+            { "id": "subscribed", "displayName": "subscribed", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "readOnly": false, "removed": false }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }, "id": "ma-reg-insert-001", "name": "Insert User Row", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [1780, 60] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "s1", "name": "success", "value": true, "type": "boolean" },
+        { "id": "s2", "name": "message", "value": "Account created. Please remember your PIN, you will need it to update your preferences or unsubscribe later.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-reg-success-001", "name": "Register Success", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [2000, 60] },
+
+    { "parameters": {
+        "source": "database",
+        "workflowId": { "__rl": true, "value": "Owmx20IP5Q7ZFdJe", "mode": "id" },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Trigger').first().json.email }}",
+            "pin": "={{ $('Trigger').first().json.pin }}"
+          },
+          "schema": [
+            { "id": "email", "displayName": "email", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "pin", "displayName": "pin", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        }
+      }, "id": "ma-login-verify-001", "name": "Verify Credentials (Login)", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [460, 360] },
+    { "parameters": { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "lv1", "leftValue": "={{ $json.verified }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } } ], "combinator": "and" }, "options": {} }, "id": "ma-login-if-001", "name": "Login Verified?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [680, 360] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "l1", "name": "success", "value": true, "type": "boolean" },
+        { "id": "l2", "name": "message", "value": "Identity verified.", "type": "string" },
+        { "id": "l3", "name": "interests", "value": "={{ $json.interests }}", "type": "string" },
+        { "id": "l4", "name": "frequency_type", "value": "={{ $json.frequency_type }}", "type": "string" },
+        { "id": "l5", "name": "send_hour", "value": "={{ $json.send_hour }}", "type": "number" },
+        { "id": "l6", "name": "send_weekday", "value": "={{ $json.send_weekday }}", "type": "number" }
+      ] }, "options": {} }, "id": "ma-login-success-001", "name": "Login Success", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 300] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "lf1", "name": "success", "value": false, "type": "boolean" },
+        { "id": "lf2", "name": "message", "value": "Email or PIN incorrect.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-login-fail-001", "name": "Login Failed", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 440] },
+
+    { "parameters": {
+        "source": "database",
+        "workflowId": { "__rl": true, "value": "Owmx20IP5Q7ZFdJe", "mode": "id" },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Trigger').first().json.email }}",
+            "pin": "={{ $('Trigger').first().json.pin }}"
+          },
+          "schema": [
+            { "id": "email", "displayName": "email", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "pin", "displayName": "pin", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        }
+      }, "id": "ma-update-verify-001", "name": "Verify Credentials (Update)", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [460, 620] },
+    { "parameters": { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "uv1", "leftValue": "={{ $json.verified }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } } ], "combinator": "and" }, "options": {} }, "id": "ma-update-if-001", "name": "Update Verified?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [680, 620] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "uf1", "name": "success", "value": false, "type": "boolean" },
+        { "id": "uf2", "name": "message", "value": "Email or PIN incorrect.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-update-fail-001", "name": "Update Failed", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 700] },
+    { "parameters": {
+        "operation": "update",
+        "dataTableId": { "__rl": true, "value": "Q7Luz184FlLKmOo7", "mode": "list", "cachedResultName": "users", "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7" },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            { "keyName": "email", "condition": "eq", "keyValue": "={{ $json.email }}" }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "interests": "={{ $('Trigger').first().json.interests || $json.interests }}",
+            "frequency_type": "={{ $('Trigger').first().json.frequency_type || $json.frequency_type }}",
+            "send_hour": "={{ (Number($('Trigger').first().json.send_hour) >= 0 && Number($('Trigger').first().json.send_hour) <= 23) ? Number($('Trigger').first().json.send_hour) : $json.send_hour }}",
+            "send_weekday": "={{ (Number($('Trigger').first().json.send_weekday) >= 0 && Number($('Trigger').first().json.send_weekday) <= 6) ? Number($('Trigger').first().json.send_weekday) : $json.send_weekday }}"
+          },
+          "schema": [
+            { "id": "interests", "displayName": "interests", "required": false, "defaultMatch": false, "display": true, "type": "string", "readOnly": false, "removed": false },
+            { "id": "frequency_type", "displayName": "frequency_type", "required": false, "defaultMatch": false, "display": true, "type": "string", "readOnly": false, "removed": false },
+            { "id": "send_hour", "displayName": "send_hour", "required": false, "defaultMatch": false, "display": true, "type": "number", "readOnly": false, "removed": false },
+            { "id": "send_weekday", "displayName": "send_weekday", "required": false, "defaultMatch": false, "display": true, "type": "number", "readOnly": false, "removed": false }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }, "id": "ma-update-row-001", "name": "Update User Row", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [900, 560] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "us1", "name": "success", "value": true, "type": "boolean" },
+        { "id": "us2", "name": "message", "value": "Your preferences have been updated.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-update-success-001", "name": "Update Success", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [1120, 560] },
+
+    { "parameters": {
+        "source": "database",
+        "workflowId": { "__rl": true, "value": "Owmx20IP5Q7ZFdJe", "mode": "id" },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Trigger').first().json.email }}",
+            "pin": "={{ $('Trigger').first().json.pin }}"
+          },
+          "schema": [
+            { "id": "email", "displayName": "email", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "pin", "displayName": "pin", "required": true, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        }
+      }, "id": "ma-unsub-verify-001", "name": "Verify Credentials (Unsub)", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [460, 800] },
+    { "parameters": { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "sv1", "leftValue": "={{ $json.verified }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } } ], "combinator": "and" }, "options": {} }, "id": "ma-unsub-if-001", "name": "Unsub Verified?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [680, 800] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "sf1", "name": "success", "value": false, "type": "boolean" },
+        { "id": "sf2", "name": "message", "value": "Email or PIN incorrect.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-unsub-fail-001", "name": "Unsub Failed", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 880] },
+    { "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": { "__rl": true, "value": "Q7Luz184FlLKmOo7", "mode": "list", "cachedResultName": "users", "cachedResultUrl": "/projects/ppyln6Xs0cs8UfEh/datatables/Q7Luz184FlLKmOo7" },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            { "keyName": "email", "condition": "eq", "keyValue": "={{ $json.email }}" }
+          ]
+        },
+        "options": {}
+      }, "id": "ma-unsub-delete-001", "name": "Delete User Row", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [900, 740] },
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "ss1", "name": "success", "value": true, "type": "boolean" },
+        { "id": "ss2", "name": "message", "value": "Your data has been permanently deleted. You are unsubscribed.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-unsub-success-001", "name": "Unsub Success", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [1120, 740] },
+
+    { "parameters": { "assignments": { "assignments": [
+        { "id": "iv1", "name": "success", "value": false, "type": "boolean" },
+        { "id": "iv2", "name": "message", "value": "Unknown action. Valid actions are: check, register, login, update, unsubscribe.", "type": "string" }
+      ] }, "options": {} }, "id": "ma-invalid-001", "name": "Invalid Action", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [460, 1000] }
+  ],
+  "connections": {
+    "Trigger": { "main": [[{ "node": "Route Action", "type": "main", "index": 0 }]] },
+    "Route Action": {
+      "main": [
+        [{ "node": "Get All Users (Check)", "type": "main", "index": 0 }],
+        [{ "node": "Get All Users (Register)", "type": "main", "index": 0 }],
+        [{ "node": "Verify Credentials (Login)", "type": "main", "index": 0 }],
+        [{ "node": "Verify Credentials (Update)", "type": "main", "index": 0 }],
+        [{ "node": "Verify Credentials (Unsub)", "type": "main", "index": 0 }],
+        [{ "node": "Invalid Action", "type": "main", "index": 0 }]
+      ]
+    },
+    "Get All Users (Check)": { "main": [[{ "node": "Find Existing (Check)", "type": "main", "index": 0 }]] },
+    "Find Existing (Check)": { "main": [[{ "node": "Check Result", "type": "main", "index": 0 }]] },
+
+    "Get All Users (Register)": { "main": [[{ "node": "Find Existing (Register)", "type": "main", "index": 0 }]] },
+    "Find Existing (Register)": { "main": [[{ "node": "Already Registered?", "type": "main", "index": 0 }]] },
+    "Already Registered?": {
+      "main": [
+        [{ "node": "Error Already Registered", "type": "main", "index": 0 }],
+        [{ "node": "Validate Registration", "type": "main", "index": 0 }]
+      ]
+    },
+    "Validate Registration": { "main": [[{ "node": "Registration Valid?", "type": "main", "index": 0 }]] },
+    "Registration Valid?": {
+      "main": [
+        [{ "node": "Hash New Pin", "type": "main", "index": 0 }],
+        [{ "node": "Invalid Registration", "type": "main", "index": 0 }]
+      ]
+    },
+    "Hash New Pin": { "main": [[{ "node": "Insert User Row", "type": "main", "index": 0 }]] },
+    "Insert User Row": { "main": [[{ "node": "Register Success", "type": "main", "index": 0 }]] },
+
+    "Verify Credentials (Login)": { "main": [[{ "node": "Login Verified?", "type": "main", "index": 0 }]] },
+    "Login Verified?": {
+      "main": [
+        [{ "node": "Login Success", "type": "main", "index": 0 }],
+        [{ "node": "Login Failed", "type": "main", "index": 0 }]
+      ]
+    },
+
+    "Verify Credentials (Update)": { "main": [[{ "node": "Update Verified?", "type": "main", "index": 0 }]] },
+    "Update Verified?": {
+      "main": [
+        [{ "node": "Update User Row", "type": "main", "index": 0 }],
+        [{ "node": "Update Failed", "type": "main", "index": 0 }]
+      ]
+    },
+    "Update User Row": { "main": [[{ "node": "Update Success", "type": "main", "index": 0 }]] },
+
+    "Verify Credentials (Unsub)": { "main": [[{ "node": "Unsub Verified?", "type": "main", "index": 0 }]] },
+    "Unsub Verified?": {
+      "main": [
+        [{ "node": "Delete User Row", "type": "main", "index": 0 }],
+        [{ "node": "Unsub Failed", "type": "main", "index": 0 }]
+      ]
+    },
+    "Delete User Row": { "main": [[{ "node": "Unsub Success", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
