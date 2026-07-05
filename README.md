@@ -58,4 +58,4 @@ Le dossier `workflows/` contient 5 workflows n8n à importer :
 
 ## Auteurs
 
-Mayssae Bentayeb, Teddy
+Mayssae & Teddy
