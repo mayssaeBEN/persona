@@ -6,6 +6,10 @@ Persona est un agrégateur d'actualités personnalisé, piloté par IA et sans i
 
 Projet réalisé avec [n8n](https://n8n.io).
 
+## Présentation
+
+[Keynote du projet](https://gamma.app/docs/Persona-AI-Newsletter-Assistant-jmwt2l6dbqnt756?mode=present#card-0mpco6ur9yg4x71)
+
 ## Architecture
 
 Le dossier `workflows/` contient 5 workflows n8n à importer :
